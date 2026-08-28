@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Neon Lime Dumbbell / Fitness Graphic -->
+    <path
+        android:fillColor="#7CFC00"
+        android:pathData="M38,32 h8 v44 h-8 z M62,32 h8 v44 h-62 z M34,40 h4 v28 h-4 z M70,40 h4 v28 h-4 z M46,51 h16 v6 h-16 z" />
+    <!-- Electric Blue Accent Dot -->
+    <path
+        android:fillColor="#00B4D8"
+        android:pathData="M54,42 a4,4 0 1,0 0.001,0 z" />
+</vector>

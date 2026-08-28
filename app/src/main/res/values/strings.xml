@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ThePT</string>
+    <string name="app_tagline">Your Personal Trainer</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_weight">Weight</string>
+    <string name="nav_food">Food</string>
+    <string name="nav_exercise">Exercise</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_greeting_morning">Good Morning</string>
+    <string name="dashboard_greeting_afternoon">Good Afternoon</string>
+    <string name="dashboard_greeting_evening">Good Evening</string>
+    <string name="dashboard_calories">Calories</string>
+    <string name="dashboard_weight">Weight</string>
+    <string name="dashboard_exercise">Exercise</string>
+    <string name="dashboard_calorie_intake">Calorie Intake</string>
+    <string name="dashboard_weight_trend">Weight Trend</string>
+    <string name="dashboard_todays_meals">Today\'s Meals</string>
+    <string name="dashboard_todays_exercises">Today\'s Exercises</string>
+    <string name="dashboard_weekly_summary">Weekly Summary</string>
+    <string name="dashboard_predicted">Predicted</string>
+
+    <!-- Weight -->
+    <string name="weight_title">Weight Tracker</string>
+    <string name="weight_add">Log Weight</string>
+    <string name="weight_current">Current Weight</string>
+    <string name="weight_goal">Goal Weight</string>
+    <string name="weight_prediction">Weight Prediction</string>
+    <string name="weight_bmi">BMI</string>
+    <string name="weight_history">History</string>
+    <string name="weight_hint_kg">Weight (kg)</string>
+    <string name="weight_hint_note">Note (optional)</string>
+    <string name="weight_7_days">7D</string>
+    <string name="weight_30_days">30D</string>
+    <string name="weight_90_days">90D</string>
+
+    <!-- Food -->
+    <string name="food_title">Food Tracker</string>
+    <string name="food_add">Log Food</string>
+    <string name="food_search">Search foods…</string>
+    <string name="food_breakfast">Breakfast</string>
+    <string name="food_lunch">Lunch</string>
+    <string name="food_dinner">Dinner</string>
+    <string name="food_snacks">Snacks</string>
+    <string name="food_calories">kcal</string>
+    <string name="food_protein">Protein</string>
+    <string name="food_carbs">Carbs</string>
+    <string name="food_fat">Fat</string>
+    <string name="food_serving">Serving Size</string>
+    <string name="food_name_hint">Food name</string>
+    <string name="food_calories_hint">Calories</string>
+    <string name="food_protein_hint">Protein (g)</string>
+    <string name="food_carbs_hint">Carbs (g)</string>
+    <string name="food_fat_hint">Fat (g)</string>
+    <string name="food_macros">Macro Nutrients</string>
+    <string name="food_daily_total">Daily Total</string>
+
+    <!-- Exercise -->
+    <string name="exercise_title">Exercise Tracker</string>
+    <string name="exercise_add">Log Exercise</string>
+    <string name="exercise_all">All</string>
+    <string name="exercise_cardio">Cardio</string>
+    <string name="exercise_strength">Strength</string>
+    <string name="exercise_flexibility">Flexibility</string>
+    <string name="exercise_sports">Sports</string>
+    <string name="exercise_duration">Duration</string>
+    <string name="exercise_calories_burned">Calories Burned</string>
+    <string name="exercise_sets">Sets</string>
+    <string name="exercise_reps">Reps</string>
+    <string name="exercise_name_hint">Exercise name</string>
+    <string name="exercise_duration_hint">Duration (min)</string>
+    <string name="exercise_calories_hint">Calories burned</string>
+    <string name="exercise_sets_hint">Sets</string>
+    <string name="exercise_reps_hint">Reps</string>
+    <string name="exercise_weekly_activity">Weekly Activity</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_goals">Your Goals</string>
+    <string name="profile_target_weight">Target Weight</string>
+    <string name="profile_daily_calories">Daily Calorie Goal</string>
+    <string name="profile_exercise_goal">Weekly Exercise Goal</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_units">Units</string>
+    <string name="profile_export_data">Export Data</string>
+    <string name="profile_about">About ThePT</string>
+    <string name="profile_version">Version %1$s</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_lbs">lbs</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_g">g</string>
+    <string name="no_data">No data yet</string>
+    <string name="no_data_subtitle">Start tracking to see your progress</string>
+    <string name="error_occurred">Something went wrong</string>
+    <string name="retry">Retry</string>
+    <string name="avg">Avg</string>
+</resources>
