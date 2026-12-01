@@ -10,7 +10,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.thept.app.core.navigation.NavGraph
 import com.thept.app.core.theme.ThePTTheme
 import com.thept.app.data.local.ThePTDatabase
-import com.thept.app.presentation.onboarding.OnboardingScreen
+import com.thept.app.features.onboarding.OnboardingScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember

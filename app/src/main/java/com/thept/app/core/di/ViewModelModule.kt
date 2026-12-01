@@ -1,10 +1,10 @@
 package com.thept.app.core.di
 
-import com.thept.app.presentation.dashboard.DashboardViewModel
-import com.thept.app.presentation.exercise.ExerciseViewModel
-import com.thept.app.presentation.food.FoodViewModel
-import com.thept.app.presentation.profile.ProfileViewModel
-import com.thept.app.presentation.weight.WeightViewModel
+import com.thept.app.features.dashboard.DashboardViewModel
+import com.thept.app.features.exercise.ExerciseViewModel
+import com.thept.app.features.food.FoodViewModel
+import com.thept.app.features.profile.ProfileViewModel
+import com.thept.app.features.weight.WeightViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 

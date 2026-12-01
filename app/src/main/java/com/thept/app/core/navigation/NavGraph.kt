@@ -17,14 +17,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.thept.app.core.theme.DarkBackground
-import com.thept.app.presentation.components.AdaptiveLayout
-import com.thept.app.presentation.components.BottomNavBar
-import com.thept.app.presentation.components.DeviceFormFactor
-import com.thept.app.presentation.dashboard.DashboardScreen
-import com.thept.app.presentation.exercise.ExerciseScreen
-import com.thept.app.presentation.food.FoodScreen
-import com.thept.app.presentation.profile.ProfileScreen
-import com.thept.app.presentation.weight.WeightScreen
+import com.thept.app.core.ui.components.AdaptiveLayout
+import com.thept.app.core.ui.components.BottomNavBar
+import com.thept.app.core.ui.components.DeviceFormFactor
+import com.thept.app.features.dashboard.DashboardScreen
+import com.thept.app.features.exercise.ExerciseScreen
+import com.thept.app.features.food.FoodScreen
+import com.thept.app.features.profile.ProfileScreen
+import com.thept.app.features.weight.WeightScreen
 
 /**
  * Main navigation graph with type-safe routes and adaptive layout.

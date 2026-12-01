@@ -3,6 +3,7 @@ package com.thept.app.data.repository
 import com.thept.app.data.local.dao.CommonFoodDao
 import com.thept.app.data.local.dao.FoodDao
 import com.thept.app.data.local.entity.CommonFoodEntity
+import com.thept.app.data.local.seed.CommonFoodSeedData
 import com.thept.app.data.mapper.FoodMapper.toDomain
 import com.thept.app.data.mapper.FoodMapper.toDomainList
 import com.thept.app.data.mapper.FoodMapper.toEntity
@@ -69,9 +70,7 @@ class FoodRepositoryImpl(
     override suspend fun searchFood(query: String): List<NutritionInfo> {
         // Guarantee the bundled search catalog is ready before looking it up.
         if (commonFoodDao.getCount() == 0) {
-            val bundledFoods = withContext(Dispatchers.IO) {
-                com.thept.app.data.local.ThePTDatabase.getCommonFoods()
-            }
+            val bundledFoods = withContext(Dispatchers.IO) { CommonFoodSeedData.commonFoods() }
             commonFoodDao.seedIfEmpty(bundledFoods)
         }
         val localResults = commonFoodDao.searchFoods(query).toNutritionInfoList()

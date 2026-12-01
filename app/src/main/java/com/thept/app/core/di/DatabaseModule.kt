@@ -2,6 +2,8 @@ package com.thept.app.core.di
 
 import androidx.room.Room
 import com.thept.app.data.local.ThePTDatabase
+import com.thept.app.data.local.migration.DatabaseMigrations
+import com.thept.app.data.local.seed.CommonFoodSeedData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,13 +26,16 @@ val databaseModule = module {
             ThePTDatabase::class.java,
             ThePTDatabase.DATABASE_NAME
         )
-            .addCallback(ThePTDatabase.getPrepopulateCallback(get()))
-            .addMigrations(ThePTDatabase.MIGRATION_1_2, ThePTDatabase.MIGRATION_2_3, ThePTDatabase.MIGRATION_3_4)
+            .addMigrations(
+                DatabaseMigrations.MIGRATION_1_2,
+                DatabaseMigrations.MIGRATION_2_3,
+                DatabaseMigrations.MIGRATION_3_4
+            )
             .build()
             .also { database ->
                 // Seed common foods on first launch
                 get<CoroutineScope>().launch {
-                    database.commonFoodDao().seedIfEmpty(ThePTDatabase.getCommonFoods())
+                    database.commonFoodDao().seedIfEmpty(CommonFoodSeedData.commonFoods())
                 }
             }
     }
