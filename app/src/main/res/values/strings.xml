@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">ThePT</string>
     <string name="app_tagline">Your Personal Trainer</string>
+    <string name="widget_description">Your weight trend and daily wellness progress</string>
 
     <!-- Navigation -->
     <string name="nav_dashboard">Dashboard</string>

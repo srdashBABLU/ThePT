@@ -1,6 +1,9 @@
 package com.thept.app
 
 import android.os.Bundle
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +14,7 @@ import com.thept.app.core.navigation.NavGraph
 import com.thept.app.core.theme.ThePTTheme
 import com.thept.app.data.local.ThePTDatabase
 import com.thept.app.features.onboarding.OnboardingScreen
+import com.thept.app.features.widget.DailyWellnessWidgetProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +26,19 @@ import androidx.compose.ui.Modifier
  * Uses edge-to-edge display and Jetpack Compose for all UI.
  */
 class MainActivity : ComponentActivity() {
+
+    override fun onResume() {
+        super.onResume()
+        val manager = AppWidgetManager.getInstance(this)
+        val widgetIds = manager.getAppWidgetIds(ComponentName(this, DailyWellnessWidgetProvider::class.java))
+        if (widgetIds.isNotEmpty()) {
+            sendBroadcast(
+                Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                    .setComponent(ComponentName(this, DailyWellnessWidgetProvider::class.java))
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()

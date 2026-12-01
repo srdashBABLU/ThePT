@@ -4,12 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Neon Lime Dumbbell / Fitness Graphic -->
+    <!-- A calm, upward progress mark: movement, consistency, and measurable health. -->
+    <path android:fillColor="#446457" android:pathData="M31,57h11v25h-11zM49,43h11v39h-11zM67,30h11v52h-11z" />
     <path
-        android:fillColor="#7CFC00"
-        android:pathData="M38,32 h8 v44 h-8 z M62,32 h8 v44 h-62 z M34,40 h4 v28 h-4 z M70,40 h4 v28 h-4 z M46,51 h16 v6 h-16 z" />
-    <!-- Electric Blue Accent Dot -->
-    <path
-        android:fillColor="#00B4D8"
-        android:pathData="M54,42 a4,4 0 1,0 0.001,0 z" />
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#D29A5B"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30,49l19,-13l17,5l16,-17" />
+    <path android:fillColor="#D29A5B" android:pathData="M78,23h8v8h-8z" />
 </vector>
