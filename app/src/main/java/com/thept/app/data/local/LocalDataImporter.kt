@@ -15,6 +15,7 @@ import com.thept.app.domain.model.DeficitPace
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.net.URI
 
 data class DataImportPreview(
     val weightCount: Int,
@@ -77,9 +78,17 @@ object LocalDataImporter {
             val fat = row.getDouble("fatGrams")
             require(listOf(protein, carbs, fat).all { it.isFinite() && it in 0.0..10_000.0 }) { "An exported food entry has invalid macros." }
             val date = row.getString("date").also { LocalDate.parse(it) }
+            val photoUrl = row.optString("photoUrl")
+                .takeIf { it.isNotBlank() && it != JSONObject.NULL.toString() }
+                ?.trim()
+                ?.takeIf { value ->
+                    value.length <= 2048 && runCatching {
+                        URI(value).let { it.scheme.equals("https", ignoreCase = true) && !it.host.isNullOrBlank() && it.rawUserInfo == null }
+                    }.getOrDefault(false)
+                }
             ImportRecord(FoodEntryEntity(name = name, calories = calories, proteinGrams = protein,
                 carbsGrams = carbs, fatGrams = fat, servingSize = row.getString("servingSize"),
-                mealType = meal.name, date = date, createdAt = row.getLong("createdAt")), row.recordFingerprint())
+                photoUrl = photoUrl, mealType = meal.name, date = date, createdAt = row.getLong("createdAt")), row.recordFingerprint())
         }
         val exercises = exerciseRows.records { row ->
             val name = row.getString("name").trim()

@@ -9,9 +9,11 @@ import com.thept.app.domain.usecase.exercise.AddExerciseUseCase
 import com.thept.app.domain.usecase.exercise.GetDailyExercisesUseCase
 import com.thept.app.domain.usecase.exercise.GetWeeklyExerciseSummaryUseCase
 import com.thept.app.domain.usecase.exercise.WeeklyExerciseSummary
+import com.thept.app.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -21,6 +23,7 @@ import java.time.LocalDate
 data class ExerciseUiState(
     val isLoading: Boolean = true,
     val todayExercises: List<Exercise> = emptyList(),
+    val recentExercises: List<Exercise> = emptyList(),
     val totalMinutes: Int = 0,
     val totalCaloriesBurned: Int = 0,
     val selectedCategory: ExerciseCategory? = null, // null = all
@@ -32,6 +35,10 @@ data class ExerciseUiState(
     val addExerciseCategory: ExerciseCategory = ExerciseCategory.CARDIO,
     val addExerciseDuration: String = "",
     val addExerciseCalories: String = "",
+    val addExerciseIntensity: ExerciseIntensity = ExerciseIntensity.MODERATE,
+    val currentWeightKg: Double? = null,
+    val exerciseSearchQuery: String = "",
+    val selectedGuide: String? = null,
     val addExerciseSets: String = "",
     val addExerciseReps: String = "",
     val addExerciseError: String? = null,
@@ -40,11 +47,16 @@ data class ExerciseUiState(
     val error: String? = null
 )
 
+enum class ExerciseIntensity(val label: String) {
+    LIGHT("Light"), MODERATE("Moderate"), VIGOROUS("Vigorous")
+}
+
 class ExerciseViewModel(
     private val addExerciseUseCase: AddExerciseUseCase,
     private val getDailyExercisesUseCase: GetDailyExercisesUseCase,
     private val getWeeklyExerciseSummaryUseCase: GetWeeklyExerciseSummaryUseCase,
-    private val exerciseRepository: ExerciseRepository
+    private val exerciseRepository: ExerciseRepository,
+    private val getUserProfileUseCase: GetUserProfileUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ExerciseUiState())
@@ -53,6 +65,12 @@ class ExerciseViewModel(
 
     init {
         loadExerciseData()
+        viewModelScope.launch {
+            getUserProfileUseCase().collect { profile ->
+                val state = _uiState.value.copy(currentWeightKg = profile.currentWeightKg)
+                _uiState.value = withEstimatedCalories(state)
+            }
+        }
     }
 
     fun loadExerciseData() {
@@ -72,6 +90,14 @@ class ExerciseViewModel(
         viewModelScope.launch {
             getWeeklyExerciseSummaryUseCase().collect { summary ->
                 _uiState.value = _uiState.value.copy(weeklySummary = summary)
+            }
+        }
+
+        viewModelScope.launch {
+            exerciseRepository.getRecentExercises(30).collect { exercises ->
+                _uiState.value = _uiState.value.copy(
+                    recentExercises = exercises.distinctBy { it.name.trim().lowercase() }.take(5)
+                )
             }
         }
     }
@@ -97,6 +123,9 @@ class ExerciseViewModel(
             addExerciseCategory = ExerciseCategory.CARDIO,
             addExerciseDuration = "",
             addExerciseCalories = "",
+            addExerciseIntensity = ExerciseIntensity.MODERATE,
+            exerciseSearchQuery = "",
+            selectedGuide = null,
             addExerciseSets = "",
             addExerciseReps = "",
             addExerciseError = null
@@ -108,24 +137,82 @@ class ExerciseViewModel(
     }
 
     fun updateExerciseName(name: String) {
-        _uiState.value = _uiState.value.copy(addExerciseName = name, addExerciseError = null)
+        _uiState.value = withEstimatedCalories(_uiState.value.copy(addExerciseName = name, addExerciseError = null))
     }
 
     fun applyExerciseTemplate(name: String, category: ExerciseCategory, durationMinutes: Int) {
-        _uiState.value = _uiState.value.copy(
+        _uiState.value = withEstimatedCalories(_uiState.value.copy(
             addExerciseName = name,
             addExerciseCategory = category,
             addExerciseDuration = durationMinutes.toString(),
             addExerciseError = null
-        )
+        ))
+    }
+
+    fun repeatExercise(exercise: Exercise) {
+        _uiState.value = withEstimatedCalories(_uiState.value.copy(
+            addExerciseName = exercise.name,
+            addExerciseCategory = exercise.category,
+            addExerciseDuration = exercise.durationMinutes.toString(),
+            addExerciseSets = exercise.sets?.toString().orEmpty(),
+            addExerciseReps = exercise.reps?.toString().orEmpty(),
+            addExerciseError = null
+        ))
     }
 
     fun updateExerciseCategory(category: ExerciseCategory) {
-        _uiState.value = _uiState.value.copy(addExerciseCategory = category)
+        _uiState.value = withEstimatedCalories(_uiState.value.copy(addExerciseCategory = category))
     }
 
     fun updateExerciseDuration(duration: String) {
-        _uiState.value = _uiState.value.copy(addExerciseDuration = duration, addExerciseError = null)
+        _uiState.value = withEstimatedCalories(_uiState.value.copy(addExerciseDuration = duration, addExerciseError = null))
+    }
+
+    fun updateExerciseIntensity(intensity: ExerciseIntensity) {
+        _uiState.value = withEstimatedCalories(_uiState.value.copy(addExerciseIntensity = intensity))
+    }
+
+    fun updateExerciseSearchQuery(query: String) {
+        _uiState.value = _uiState.value.copy(exerciseSearchQuery = query)
+    }
+
+    fun showExerciseGuide(name: String) {
+        _uiState.value = _uiState.value.copy(selectedGuide = name)
+    }
+
+    fun hideExerciseGuide() {
+        _uiState.value = _uiState.value.copy(selectedGuide = null)
+    }
+
+    private fun withEstimatedCalories(state: ExerciseUiState): ExerciseUiState {
+        val minutes = state.addExerciseDuration.toIntOrNull()?.takeIf { it in 1..600 } ?: return state.copy(addExerciseCalories = "")
+        val weightKg = state.currentWeightKg?.takeIf { it.isFinite() && it in 20.0..500.0 } ?: return state.copy(addExerciseCalories = "")
+        val name = state.addExerciseName.lowercase()
+        val baseMet = when {
+            name.contains("run") || name.contains("jog") -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 6.0; ExerciseIntensity.MODERATE -> 8.0; ExerciseIntensity.VIGOROUS -> 11.0
+            }
+            name.contains("cycl") || name.contains("bike") -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 4.0; ExerciseIntensity.MODERATE -> 6.8; ExerciseIntensity.VIGOROUS -> 10.0
+            }
+            name.contains("walk") || name.contains("hike") -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 2.8; ExerciseIntensity.MODERATE -> 3.5; ExerciseIntensity.VIGOROUS -> 4.8
+            }
+            state.addExerciseCategory == ExerciseCategory.STRENGTH -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 3.0; ExerciseIntensity.MODERATE -> 5.0; ExerciseIntensity.VIGOROUS -> 6.0
+            }
+            state.addExerciseCategory == ExerciseCategory.FLEXIBILITY -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 2.0; ExerciseIntensity.MODERATE -> 3.0; ExerciseIntensity.VIGOROUS -> 4.0
+            }
+            state.addExerciseCategory == ExerciseCategory.SPORTS -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 4.0; ExerciseIntensity.MODERATE -> 7.0; ExerciseIntensity.VIGOROUS -> 10.0
+            }
+            else -> when (state.addExerciseIntensity) {
+                ExerciseIntensity.LIGHT -> 3.0; ExerciseIntensity.MODERATE -> 5.0; ExerciseIntensity.VIGOROUS -> 7.0
+            }
+        }
+        val calories = (baseMet * 3.5 * weightKg / 200.0 * minutes).toInt().coerceAtLeast(1)
+        return state.copy(addExerciseCalories = calories.toString())
     }
 
     fun updateExerciseCalories(calories: String) {
@@ -151,6 +238,10 @@ class ExerciseViewModel(
         }
         if (duration == null || duration !in 1..600) {
             _uiState.value = state.copy(addExerciseError = "Enter a duration from 1 to 600 minutes")
+            return
+        }
+        if (state.addExerciseCalories.toIntOrNull() == null) {
+            _uiState.value = state.copy(addExerciseError = "Add a valid weight in Profile to estimate calorie burn")
             return
         }
 

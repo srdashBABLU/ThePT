@@ -19,6 +19,10 @@ class ExerciseRepositoryImpl(
         return exerciseDao.getExercisesByDate(date.toString()).map { it.toDomainList() }
     }
 
+    override fun getRecentExercises(limit: Int): Flow<List<Exercise>> {
+        return exerciseDao.getRecentExercises(limit.coerceIn(1, 100)).map { it.toDomainList() }
+    }
+
     override fun getExercisesByCategory(
         date: LocalDate,
         category: ExerciseCategory

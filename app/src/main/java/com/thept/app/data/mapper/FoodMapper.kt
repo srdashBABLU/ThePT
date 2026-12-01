@@ -21,6 +21,7 @@ object FoodMapper {
             carbsGrams = carbsGrams,
             fatGrams = fatGrams,
             servingSize = servingSize,
+            photoUrl = photoUrl,
             mealType = MealType.valueOf(mealType),
             date = LocalDate.parse(date)
         )
@@ -35,6 +36,7 @@ object FoodMapper {
             carbsGrams = carbsGrams,
             fatGrams = fatGrams,
             servingSize = servingSize,
+            photoUrl = photoUrl,
             mealType = mealType.name,
             date = date.toString()
         )
@@ -51,7 +53,8 @@ object FoodMapper {
             proteinGrams = proteinGrams,
             carbsGrams = carbsGrams,
             fatGrams = fatGrams,
-            servingSize = servingSize
+            servingSize = servingSize,
+            photoUrl = photoUrl
         )
     }
 

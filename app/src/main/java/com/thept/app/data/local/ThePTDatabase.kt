@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
         CommonFoodEntity::class,
         UserProfileEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class ThePTDatabase : RoomDatabase() {
@@ -55,6 +55,13 @@ abstract class ThePTDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_food_entries_date_mealType_createdAt` ON `food_entries` (`date`, `mealType`, `createdAt`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercise_entries_date_createdAt` ON `exercise_entries` (`date`, `createdAt`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercise_entries_date_category_createdAt` ON `exercise_entries` (`date`, `category`, `createdAt`)")
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `food_entries` ADD COLUMN `photoUrl` TEXT")
+                db.execSQL("ALTER TABLE `common_foods` ADD COLUMN `photoUrl` TEXT")
             }
         }
 

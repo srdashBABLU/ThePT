@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +58,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import com.thept.app.core.theme.*
 import com.thept.app.core.util.formatted
 import com.thept.app.domain.model.MealType
@@ -192,6 +198,7 @@ fun FoodScreen(
                             if (entries.isNotEmpty()) {
                                 entries.forEach { entry ->
                                     Row(Modifier.fillMaxWidth().padding(start = 19.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        FoodThumbnail(entry.photoUrl, entry.name, Modifier.size(42.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(entry.name, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Medium)
                                             if (entry.servingSize.isNotBlank()) Text(entry.servingSize, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
@@ -237,6 +244,13 @@ fun FoodScreen(
             Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
                 Text(if (state.selectedMealType == MealType.SUPPLEMENT) "Log Supplement" else "Log Food", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = TextPrimary)
                 Spacer(modifier = Modifier.height(12.dp))
+                state.addFoodPhotoUrl?.let { photoUrl ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FoodThumbnail(photoUrl, state.addFoodName, Modifier.size(64.dp))
+                        Text("Food image will be kept with this local log.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
                 // Meal type chips
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -301,8 +315,9 @@ fun FoodScreen(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DarkSurface, contentColor = TextPrimary
         ) {
-            Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp).verticalScroll(rememberScrollState())) {
                 Text("Search Foods", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Find an item and add it straight to today’s log.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 OutlinedTextField(
@@ -312,7 +327,12 @@ fun FoodScreen(
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = TextSecondary) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = NeonLime, focusedLabelColor = NeonLime, cursorColor = NeonLime, unfocusedBorderColor = GlassBorder, unfocusedLabelColor = TextSecondary)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = NeonLime, focusedLabelColor = NeonLime, cursorColor = NeonLime,
+                        unfocusedBorderColor = GlassBorder, unfocusedLabelColor = TextSecondary,
+                        focusedContainerColor = DarkSurface.copy(alpha = .72f), unfocusedContainerColor = DarkSurface.copy(alpha = .42f)
+                    )
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Add to", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
@@ -321,7 +341,11 @@ fun FoodScreen(
                         FilterChip(
                             selected = state.searchMealType == meal,
                             onClick = { viewModel.selectSearchMealType(meal) },
-                            label = { Text(meal.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                            label = { Text(meal.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = NeonLime.copy(alpha = .16f),
+                                selectedLabelColor = NeonLime
+                            )
                         )
                     }
                 }
@@ -337,10 +361,12 @@ fun FoodScreen(
                     }
                     state.recentFoodEntries.forEach { recent ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
+                                .background(DarkSurface.copy(alpha = .45f)).padding(horizontal = 10.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            FoodThumbnail(recent.photoUrl, recent.name, Modifier.size(44.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(recent.name, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Medium)
                                 Text("${recent.calories} kcal · ${recent.servingSize.ifBlank { "1 serving" }}", style = MaterialTheme.typography.bodySmall, color = TextTertiary)
@@ -354,7 +380,12 @@ fun FoodScreen(
                         Spacer(Modifier.height(4.dp))
                         Text("Recent supplements", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
                         state.recentSupplements.forEach { supplement ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
+                                    .background(DarkSurface.copy(alpha = .45f)).padding(horizontal = 10.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(supplement.name, style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
                                     if (supplement.servingSize.isNotBlank()) Text(supplement.servingSize, style = MaterialTheme.typography.bodySmall, color = TextTertiary)
@@ -372,15 +403,18 @@ fun FoodScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(DarkSurface.copy(alpha = .5f))
                             .clickable { viewModel.selectSearchResult(result) }
-                            .padding(vertical = 10.dp, horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .padding(vertical = 10.dp, horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        FoodThumbnail(result.photoUrl, result.foodName, Modifier.size(48.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(result.foodName, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Medium)
-                            Text(result.servingSize, style = MaterialTheme.typography.bodySmall, color = TextTertiary, fontSize = 11.sp)
+                            Text(result.foodName, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(result.servingSize, style = MaterialTheme.typography.bodySmall, color = TextTertiary, fontSize = 11.sp, maxLines = 1)
                         }
                         Text("${result.calories} kcal", style = MaterialTheme.typography.bodySmall, color = NeonLime, fontWeight = FontWeight.Bold)
                         IconButton(enabled = !state.isQuickAdding, onClick = { viewModel.quickAddSearchResult(result) }) {
@@ -402,6 +436,31 @@ fun FoodScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun FoodThumbnail(imageUrl: String?, label: String, modifier: Modifier = Modifier.size(48.dp)) {
+    val context = LocalContext.current
+    val safeUrl = imageUrl?.trim()?.takeIf { it.length <= 2048 && it.startsWith("https://", ignoreCase = true) }
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(DarkSurfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Outlined.Restaurant, contentDescription = null, tint = NeonLimeVariant, modifier = Modifier.size(20.dp))
+        if (!safeUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(safeUrl)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .networkCachePolicy(CachePolicy.ENABLED)
+                    .build(),
+                contentDescription = "$label image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

@@ -26,6 +26,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise_entries WHERE date = :date ORDER BY createdAt ASC, id ASC")
     fun getExercisesByDate(date: String): Flow<List<ExerciseEntity>>
 
+    @Query("SELECT * FROM exercise_entries ORDER BY date DESC, createdAt DESC, id DESC LIMIT :limit")
+    fun getRecentExercises(limit: Int): Flow<List<ExerciseEntity>>
+
     @Query("SELECT * FROM exercise_entries WHERE date = :date AND category = :category ORDER BY createdAt ASC, id ASC")
     fun getExercisesByDateAndCategory(date: String, category: String): Flow<List<ExerciseEntity>>
 

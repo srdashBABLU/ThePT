@@ -12,6 +12,7 @@ import java.time.LocalDate
 interface FoodRepository {
     fun getFoodEntriesByDate(date: LocalDate): Flow<List<FoodEntry>>
     fun getFoodEntriesByDateAndMeal(date: LocalDate, mealType: MealType): Flow<List<FoodEntry>>
+    fun getRecentFoodEntries(limit: Int): Flow<List<FoodEntry>>
     fun getDailyCalorieTotal(date: LocalDate): Flow<Int>
     fun getDailyMacros(date: LocalDate): Flow<Triple<Double, Double, Double>> // protein, carbs, fat
     suspend fun addFoodEntry(foodEntry: FoodEntry)

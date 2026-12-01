@@ -25,15 +25,12 @@ val databaseModule = module {
             ThePTDatabase.DATABASE_NAME
         )
             .addCallback(ThePTDatabase.getPrepopulateCallback(get()))
-            .addMigrations(ThePTDatabase.MIGRATION_1_2, ThePTDatabase.MIGRATION_2_3)
+            .addMigrations(ThePTDatabase.MIGRATION_1_2, ThePTDatabase.MIGRATION_2_3, ThePTDatabase.MIGRATION_3_4)
             .build()
             .also { database ->
                 // Seed common foods on first launch
                 get<CoroutineScope>().launch {
-                    val count = database.commonFoodDao().getCount()
-                    if (count == 0) {
-                        database.commonFoodDao().insertAll(ThePTDatabase.getCommonFoods())
-                    }
+                    database.commonFoodDao().seedIfEmpty(ThePTDatabase.getCommonFoods())
                 }
             }
     }

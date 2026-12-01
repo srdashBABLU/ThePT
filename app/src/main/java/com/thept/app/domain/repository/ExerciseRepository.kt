@@ -10,6 +10,7 @@ import java.time.LocalDate
  */
 interface ExerciseRepository {
     fun getExercisesByDate(date: LocalDate): Flow<List<Exercise>>
+    fun getRecentExercises(limit: Int): Flow<List<Exercise>>
     fun getExercisesByCategory(date: LocalDate, category: ExerciseCategory): Flow<List<Exercise>>
     fun getDailyExerciseMinutes(date: LocalDate): Flow<Int>
     fun getDailyCaloriesBurned(date: LocalDate): Flow<Int>

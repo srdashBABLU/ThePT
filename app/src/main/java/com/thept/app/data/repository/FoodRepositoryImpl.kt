@@ -2,6 +2,7 @@ package com.thept.app.data.repository
 
 import com.thept.app.data.local.dao.CommonFoodDao
 import com.thept.app.data.local.dao.FoodDao
+import com.thept.app.data.local.entity.CommonFoodEntity
 import com.thept.app.data.mapper.FoodMapper.toDomain
 import com.thept.app.data.mapper.FoodMapper.toDomainList
 import com.thept.app.data.mapper.FoodMapper.toEntity
@@ -13,6 +14,9 @@ import com.thept.app.domain.model.NutritionInfo
 import com.thept.app.domain.repository.FoodRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 
 class FoodRepositoryImpl(
@@ -63,27 +67,40 @@ class FoodRepositoryImpl(
      * then falls back to API if available and local results are insufficient.
      */
     override suspend fun searchFood(query: String): List<NutritionInfo> {
-        // First, search local common foods database
+        // Guarantee the bundled search catalog is ready before looking it up.
+        if (commonFoodDao.getCount() == 0) {
+            val bundledFoods = withContext(Dispatchers.IO) {
+                com.thept.app.data.local.ThePTDatabase.getCommonFoods()
+            }
+            commonFoodDao.seedIfEmpty(bundledFoods)
+        }
         val localResults = commonFoodDao.searchFoods(query).toNutritionInfoList()
 
-        // If we have enough local results, return them
-        if (localResults.size >= 5) {
+        // Local matches return immediately and work without network access.
+        if (localResults.isNotEmpty()) {
             return localResults
         }
 
-        // Try API for additional results
-        val apiResults = nutritionApiService.searchFood(query)
-
-        // Combine and deduplicate
-        val combined = mutableListOf<NutritionInfo>()
-        combined.addAll(localResults)
-        apiResults.forEach { apiResult ->
-            if (combined.none { it.foodName.equals(apiResult.foodName, ignoreCase = true) }) {
-                combined.add(apiResult)
-            }
+        // Only use the optional network catalog when the local catalog has no match.
+        val apiResults = withTimeoutOrNull(3_000) { nutritionApiService.searchFood(query) }.orEmpty()
+        if (apiResults.isNotEmpty()) {
+            commonFoodDao.upsertSearchResults(apiResults.map { result ->
+                CommonFoodEntity(
+                    name = result.foodName,
+                    calories = result.calories,
+                    proteinGrams = result.proteinGrams,
+                    carbsGrams = result.carbsGrams,
+                    fatGrams = result.fatGrams,
+                    servingSize = result.servingSize,
+                    photoUrl = result.photoUrl?.trim()?.takeIf { url ->
+                        url.length <= 2048 && url.startsWith("https://", ignoreCase = true)
+                    },
+                    category = "Online catalog"
+                )
+            })
         }
 
-        return combined
+        return apiResults
     }
 
     override fun getCalorieHistory(days: Int): Flow<List<Pair<LocalDate, Int>>> {

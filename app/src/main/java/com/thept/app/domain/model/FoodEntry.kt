@@ -24,6 +24,7 @@ data class FoodEntry(
     val carbsGrams: Double = 0.0,
     val fatGrams: Double = 0.0,
     val servingSize: String = "",
+    val photoUrl: String? = null,
     val mealType: MealType,
     val date: LocalDate
 )

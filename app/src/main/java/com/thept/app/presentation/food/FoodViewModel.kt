@@ -46,6 +46,7 @@ data class FoodUiState(
     val addFoodCarbs: String = "",
     val addFoodFat: String = "",
     val addFoodServingSize: String = "",
+    val addFoodPhotoUrl: String? = null,
     val addFoodError: String? = null,
     val isSaving: Boolean = false,
 
@@ -131,6 +132,7 @@ class FoodViewModel(
             addFoodCarbs = "",
             addFoodFat = "",
             addFoodServingSize = "",
+            addFoodPhotoUrl = null,
             addFoodError = null,
             isSaving = false
         )
@@ -148,7 +150,12 @@ class FoodViewModel(
     }
 
     fun updateFoodName(name: String) {
-        _uiState.value = _uiState.value.copy(addFoodName = name, addFoodError = null)
+        val state = _uiState.value
+        _uiState.value = state.copy(
+            addFoodName = name,
+            addFoodPhotoUrl = if (name.trim().equals(state.addFoodName.trim(), ignoreCase = true)) state.addFoodPhotoUrl else null,
+            addFoodError = null
+        )
     }
 
     fun updateFoodCalories(calories: String) {
@@ -192,6 +199,7 @@ class FoodViewModel(
         carbs = entry.carbsGrams,
         fat = entry.fatGrams,
         servingSize = entry.servingSize,
+        photoUrl = entry.photoUrl,
         mealType = _uiState.value.searchMealType
     )
 
@@ -202,6 +210,7 @@ class FoodViewModel(
         carbs = entry.carbsGrams,
         fat = entry.fatGrams,
         servingSize = entry.servingSize,
+        photoUrl = entry.photoUrl,
         mealType = MealType.SUPPLEMENT
     )
 
@@ -212,10 +221,11 @@ class FoodViewModel(
         carbs = info.carbsGrams,
         fat = info.fatGrams,
         servingSize = info.servingSize,
+        photoUrl = info.photoUrl,
         mealType = _uiState.value.searchMealType
     )
 
-    private fun quickAddFood(name: String, calories: Int, protein: Double, carbs: Double, fat: Double, servingSize: String, mealType: MealType) {
+    private fun quickAddFood(name: String, calories: Int, protein: Double, carbs: Double, fat: Double, servingSize: String, photoUrl: String?, mealType: MealType) {
         if (_uiState.value.isQuickAdding) return
         val state = _uiState.value
         _uiState.value = state.copy(isQuickAdding = true, quickAddMessage = null)
@@ -227,6 +237,7 @@ class FoodViewModel(
                 carbsGrams = carbs,
                 fatGrams = fat,
                 servingSize = servingSize,
+                photoUrl = photoUrl,
                 mealType = mealType,
                 date = LocalDate.now()
             )
@@ -280,6 +291,7 @@ class FoodViewModel(
                 carbsGrams = carbs,
                 fatGrams = fat,
                 servingSize = state.addFoodServingSize.trim(),
+                photoUrl = state.addFoodPhotoUrl,
                 mealType = state.selectedMealType,
                 date = LocalDate.now()
             )
@@ -357,7 +369,12 @@ class FoodViewModel(
             addFoodCarbs = nutritionInfo.carbsGrams.toString(),
             addFoodFat = nutritionInfo.fatGrams.toString(),
             addFoodServingSize = nutritionInfo.servingSize,
+            addFoodPhotoUrl = nutritionInfo.photoUrl,
             selectedMealType = _uiState.value.searchMealType
         )
+    }
+
+    fun updateFoodPhotoUrl(photoUrl: String?) {
+        _uiState.value = _uiState.value.copy(addFoodPhotoUrl = photoUrl)
     }
 }

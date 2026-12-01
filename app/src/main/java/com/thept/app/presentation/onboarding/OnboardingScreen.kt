@@ -1,5 +1,6 @@
 package com.thept.app.presentation.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +35,7 @@ import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -87,13 +91,20 @@ fun OnboardingScreen(
         focusedLabelColor = NeonLime,
         cursorColor = NeonLime,
         unfocusedBorderColor = GlassBorder,
-        unfocusedLabelColor = TextSecondary
+        unfocusedLabelColor = TextSecondary,
+        focusedContainerColor = DarkSurface.copy(alpha = .72f),
+        unfocusedContainerColor = DarkSurface.copy(alpha = .42f)
     )
 
+    val pageScrollState = remember(page) { ScrollState(0) }
+    BackHandler(enabled = page > 0) {
+        page--
+        formError = null
+    }
     Column(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).background(DarkBackground).verticalScroll(rememberScrollState())
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).imePadding().background(DarkBackground)
             .padding(horizontal = 24.dp, vertical = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -102,7 +113,7 @@ fun OnboardingScreen(
                 }
                 Text("thePT", style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
             }
-            TextButton(onClick = onFinish) { Text(if (isFirstRun) "Skip" else "Close", color = TextSecondary) }
+            TextButton(onClick = onFinish) { Text(if (isFirstRun) "Skip setup" else "Close tour", color = TextSecondary) }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -110,37 +121,57 @@ fun OnboardingScreen(
                 Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(if (index <= page) NeonLime else GlassBorder))
             }
         }
-
-        Crossfade(targetState = page, label = "onboarding-step") { step ->
-            when {
-                step == 0 -> IntroStep()
-                isFirstRun && step == 1 -> BasicsStep(
-                    name, { name = it }, age, { age = it }, height, { height = it },
-                    weight, { weight = it }, gender, { gender = it }, inputColors
-                )
-                isFirstRun && step == 2 -> GoalsStep(
-                    targetWeight, { targetWeight = it }, weeklyGoal, { weeklyGoal = it },
-                    fitnessGoal, { fitnessGoal = it }, activity, { activity = it }, inputColors
-                )
-                isFirstRun -> ReadyStep(name, weight, targetWeight, fitnessGoal, activity)
-                step == 1 -> TourStep(
-                    icon = Icons.Outlined.MonitorWeight,
-                    eyebrow = "TRACK WHAT MATTERS",
-                    title = "See the trend, not just the number.",
-                    description = "Log weight as often as you like, compare weeks or years, and use a measured short-range estimate to understand your direction."
-                )
-                else -> TourStep(
-                    icon = Icons.Outlined.Restaurant,
-                    eyebrow = "EVERYDAY HABITS",
-                    title = "Food, movement and mindful breaks.",
-                    description = "Keep meals and supplements together, record your activity, and opt into gentle movement or evening check-in reminders when you’re ready."
-                )
-            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                when {
+                    isFirstRun -> listOf("Welcome", "Your baseline", "Your goals", "Ready to begin")[page]
+                    else -> listOf("Welcome", "Weight trends", "Food & movement")[page]
+                },
+                style = MaterialTheme.typography.labelMedium, color = TextSecondary
+            )
+            Text("${page + 1} of $pageCount", style = MaterialTheme.typography.labelMedium, color = NeonLimeVariant)
         }
 
-        formError?.let { Text(it, color = ErrorCoral, style = MaterialTheme.typography.bodySmall) }
-        Spacer(Modifier.height(2.dp))
-        Button(
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(pageScrollState),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Crossfade(targetState = page, label = "onboarding-step") { step ->
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    when {
+                        step == 0 -> IntroStep()
+                        isFirstRun && step == 1 -> BasicsStep(
+                            name, { name = it }, age, { age = it }, height, { height = it },
+                            weight, { weight = it }, gender, { gender = it }, inputColors
+                        )
+                        isFirstRun && step == 2 -> GoalsStep(
+                            targetWeight, { targetWeight = it }, weeklyGoal, { weeklyGoal = it },
+                            fitnessGoal, { fitnessGoal = it }, activity, { activity = it }, inputColors
+                        )
+                        isFirstRun -> ReadyStep(name, weight, targetWeight, fitnessGoal, activity)
+                        step == 1 -> TourStep(
+                            icon = Icons.Outlined.MonitorWeight,
+                            eyebrow = "TRACK WHAT MATTERS",
+                            title = "See the trend, not just the number.",
+                            description = "Log weight as often as you like, compare weeks or years, and use a measured short-range estimate to understand your direction."
+                        )
+                        else -> TourStep(
+                            icon = Icons.Outlined.Restaurant,
+                            eyebrow = "EVERYDAY HABITS",
+                            title = "Food, movement and mindful breaks.",
+                            description = "Keep meals and supplements together, record your activity, and opt into gentle movement or evening check-in reminders when you’re ready."
+                        )
+            }
+                }
+            }
+            formError?.let { Text(it, color = ErrorCoral, style = MaterialTheme.typography.bodySmall) }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (page > 0) TextButton(onClick = { page--; formError = null }) {
+                Text("Back", color = TextSecondary)
+            }
+            Button(
             onClick = {
                 formError = null
                 if (page < pageCount - 1) {
@@ -176,22 +207,20 @@ fun OnboardingScreen(
                 } else onFinish()
             },
             enabled = !saving,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
+            modifier = (if (page > 0) Modifier.weight(1f) else Modifier.fillMaxWidth()).height(54.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = TextOnAccent)
-        ) {
-            Text(
-                when {
-                    saving -> "Saving…"
-                    page < pageCount - 1 -> "Continue"
-                    isFirstRun -> "Create my plan"
-                    else -> "Finish tour"
-                },
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-        if (page > 0) TextButton(onClick = { page--; formError = null }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text("Back", color = TextSecondary)
+            ) {
+                Text(
+                    when {
+                        saving -> "Saving…"
+                        page < pageCount - 1 -> "Continue"
+                        isFirstRun -> "Create my plan"
+                        else -> "Finish tour"
+                    },
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
         }
     }
 }
@@ -218,16 +247,16 @@ private fun BasicsStep(
     OnboardingIllustration(Icons.Outlined.MonitorWeight)
     Text("Start with your baseline", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
     Text("These details personalize your calorie estimates. You can change them any time in Profile.", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-    OutlinedTextField(name, onName, modifier = Modifier.fillMaxWidth(), label = { Text("Name (optional)") }, singleLine = true, colors = colors)
+    OutlinedTextField(name, onName, modifier = Modifier.fillMaxWidth(), label = { Text("Name (optional)") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = colors)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedTextField(age, onAge, modifier = Modifier.weight(1f), label = { Text("Age") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, colors = colors)
-        OutlinedTextField(height, onHeight, modifier = Modifier.weight(1f), label = { Text("Height (cm)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, colors = colors)
+        OutlinedTextField(age, onAge, modifier = Modifier.weight(1f), label = { Text("Age") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, shape = RoundedCornerShape(16.dp), colors = colors)
+        OutlinedTextField(height, onHeight, modifier = Modifier.weight(1f), label = { Text("Height (cm)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, shape = RoundedCornerShape(16.dp), colors = colors)
     }
-    OutlinedTextField(weight, onWeight, modifier = Modifier.fillMaxWidth(), label = { Text("Current weight (kg)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, colors = colors)
+    OutlinedTextField(weight, onWeight, modifier = Modifier.fillMaxWidth(), label = { Text("Current weight (kg)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, shape = RoundedCornerShape(16.dp), colors = colors)
     Text("Gender for BMR estimate", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Gender.entries.forEach { option ->
-            FilterChip(selected = gender == option, onClick = { onGender(option) }, label = { Text(option.name.lowercase().replaceFirstChar { it.uppercase() }) })
+            FilterChip(selected = gender == option, onClick = { onGender(option) }, label = { Text(option.name.lowercase().replaceFirstChar { it.uppercase() }) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = NeonLime.copy(alpha = .16f), selectedLabelColor = NeonLime))
         }
     }
 }
@@ -243,7 +272,7 @@ private fun GoalsStep(
     OnboardingIllustration(Icons.Outlined.TrendingUp)
     Text("Choose a direction that feels right", style = MaterialTheme.typography.headlineSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
     Text("Targets are starting points, not rules. You can adjust them later.", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-    OutlinedTextField(targetWeight, onTargetWeight, modifier = Modifier.fillMaxWidth(), label = { Text("Target weight (kg)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, colors = colors)
+    OutlinedTextField(targetWeight, onTargetWeight, modifier = Modifier.fillMaxWidth(), label = { Text("Target weight (kg)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, shape = RoundedCornerShape(16.dp), colors = colors)
     Text("Your focus", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FitnessGoal.entries.forEach { option ->
@@ -261,10 +290,10 @@ private fun GoalsStep(
     Text("Usual activity", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         ActivityLevel.entries.forEach { option ->
-            FilterChip(selected = activity == option, onClick = { onActivity(option) }, label = { Text(option.label) })
+            FilterChip(selected = activity == option, onClick = { onActivity(option) }, label = { Text(option.label) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = NeonLime.copy(alpha = .16f), selectedLabelColor = NeonLime))
         }
     }
-    OutlinedTextField(weeklyGoal, onWeeklyGoal, modifier = Modifier.fillMaxWidth(), label = { Text("Weekly exercise target (minutes)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, colors = colors)
+    OutlinedTextField(weeklyGoal, onWeeklyGoal, modifier = Modifier.fillMaxWidth(), label = { Text("Weekly exercise target (minutes)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, shape = RoundedCornerShape(16.dp), colors = colors)
 }
 
 @Composable

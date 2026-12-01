@@ -16,5 +16,6 @@ data class CommonFoodEntity(
     val carbsGrams: Double,
     val fatGrams: Double,
     val servingSize: String,
+    val photoUrl: String? = null,
     val category: String = ""    // e.g., "Fruit", "Meat", "Grain", etc.
 )

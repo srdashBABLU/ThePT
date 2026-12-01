@@ -20,6 +20,7 @@ data class FoodEntryEntity(
     val carbsGrams: Double = 0.0,
     val fatGrams: Double = 0.0,
     val servingSize: String = "",
+    val photoUrl: String? = null,
     val mealType: String,    // "BREAKFAST", "LUNCH", "DINNER", "SNACK"
     val date: String,        // ISO format: "2026-08-27"
     val createdAt: Long = System.currentTimeMillis()
