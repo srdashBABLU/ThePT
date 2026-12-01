@@ -2,6 +2,7 @@ package com.thept.app.domain.usecase.food
 
 import com.thept.app.domain.model.NutritionInfo
 import com.thept.app.domain.repository.FoodRepository
+import kotlinx.coroutines.CancellationException
 
 /**
  * Use case for searching food items.
@@ -17,6 +18,8 @@ class SearchFoodUseCase(
             }
             val results = repository.searchFood(query.trim())
             Result.success(results)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

@@ -22,9 +22,14 @@ object PredictionEngine {
         history: List<Weight>,
         daysAhead: Int = 7
     ): WeightPrediction? {
-        if (history.size < 3) return null
-
-        val sortedHistory = history.sortedBy { it.date }
+        val sortedHistory = history
+            .filter { it.weightKg.isFinite() && it.weightKg in 20.0..500.0 }
+            .groupBy { it.date }
+            .map { (date, entries) -> Weight(date = date, weightKg = entries.map { it.weightKg }.average()) }
+            .sortedBy { it.date }
+        if (sortedHistory.size < 3) return null
+        if (ChronoUnit.DAYS.between(sortedHistory.first().date, sortedHistory.last().date) < 14) return null
+        val predictionDays = daysAhead.coerceIn(1, 90)
         val referenceDate = sortedHistory.first().date
 
         // Convert dates to numeric x values (days since first entry)
@@ -57,7 +62,7 @@ object PredictionEngine {
 
         // Generate predictions
         val lastDay = xValues.last()
-        val predictions = (1..daysAhead).map { dayOffset ->
+        val predictions = (1..predictionDays).map { dayOffset ->
             val futureDay = lastDay + dayOffset
             val predictedWeight = slope * futureDay + intercept
             val futureDate = sortedHistory.last().date.plusDays(dayOffset.toLong())
@@ -68,7 +73,7 @@ object PredictionEngine {
         val dailyChangeRate = slope
 
         // Calculate predicted weight at the end of the prediction period
-        val targetDate = sortedHistory.last().date.plusDays(daysAhead.toLong())
+        val targetDate = sortedHistory.last().date.plusDays(predictionDays.toLong())
         val targetWeight = predictions.last().second
 
         // Current weight (most recent entry)
@@ -84,7 +89,7 @@ object PredictionEngine {
             dailyChangeRate = dailyChangeRate,
             totalPredictedChange = totalChange,
             rSquared = rSquared.coerceIn(0.0, 1.0),
-            confidenceLevel = getConfidenceLevel(rSquared, history.size),
+            confidenceLevel = getConfidenceLevel(rSquared, sortedHistory.size),
             trendDirection = when {
                 slope > 0.01 -> WeightPrediction.TrendDirection.GAINING
                 slope < -0.01 -> WeightPrediction.TrendDirection.LOSING
@@ -97,6 +102,7 @@ object PredictionEngine {
      * Returns a human-readable confidence level based on R² and sample size.
      */
     private fun getConfidenceLevel(rSquared: Double, sampleSize: Int): String {
+        if (sampleSize < 6) return "Low"
         val rScore = when {
             rSquared >= 0.8 -> 3
             rSquared >= 0.5 -> 2

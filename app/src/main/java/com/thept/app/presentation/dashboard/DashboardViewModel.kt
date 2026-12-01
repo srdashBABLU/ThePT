@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import java.time.LocalDate
 
 /**
@@ -77,16 +78,19 @@ class DashboardViewModel(
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+    private val dashboardJobs = mutableListOf<Job>()
 
     init {
         loadDashboardData()
     }
 
     fun loadDashboardData() {
+        dashboardJobs.forEach { it.cancel() }
+        dashboardJobs.clear()
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
         // Load profile & dynamic target calories
-        viewModelScope.launch {
+        dashboardJobs += viewModelScope.launch {
             getUserProfile().collect { profile ->
                 _uiState.value = _uiState.value.copy(
                     calorieGoal = profile.targetDailyCalories
@@ -94,17 +98,18 @@ class DashboardViewModel(
             }
         }
 
-        // Load calorie data
-        viewModelScope.launch {
-            getDailyCalories().collect { calories ->
-                _uiState.value = _uiState.value.copy(todayCalories = calories)
-            }
-        }
-
-        // Load macros
-        viewModelScope.launch {
-            getDailyCalories.macros().collect { (protein, carbs, fat) ->
+        // Derive daily totals from one observed entries flow to avoid duplicate Room reads.
+        dashboardJobs += viewModelScope.launch {
+            getDailyFoodEntries().collect { entries ->
+                val mealCals = entries.groupBy { it.mealType }
+                    .mapValues { (_, foods) -> foods.sumOf { it.calories } }
+                val protein = entries.sumOf { it.proteinGrams }
+                val carbs = entries.sumOf { it.carbsGrams }
+                val fat = entries.sumOf { it.fatGrams }
                 _uiState.value = _uiState.value.copy(
+                    todayFoodEntries = entries,
+                    mealCalories = mealCals,
+                    todayCalories = entries.sumOf { it.calories },
                     todayProtein = protein,
                     todayCarbs = carbs,
                     todayFat = fat
@@ -112,20 +117,8 @@ class DashboardViewModel(
             }
         }
 
-        // Load food entries and meal breakdown
-        viewModelScope.launch {
-            getDailyFoodEntries().collect { entries ->
-                val mealCals = entries.groupBy { it.mealType }
-                    .mapValues { (_, foods) -> foods.sumOf { it.calories } }
-                _uiState.value = _uiState.value.copy(
-                    todayFoodEntries = entries,
-                    mealCalories = mealCals
-                )
-            }
-        }
-
         // Load today's exercises
-        viewModelScope.launch {
+        dashboardJobs += viewModelScope.launch {
             getDailyExercises().collect { exercises ->
                 val totalMinutes = exercises.sumOf { it.durationMinutes }
                 val totalBurned = exercises.sumOf { it.caloriesBurned }
@@ -138,7 +131,7 @@ class DashboardViewModel(
         }
 
         // Load weight data (30 days history)
-        viewModelScope.launch {
+        dashboardJobs += viewModelScope.launch {
             getWeightHistory(30).collect { weights ->
                 val current = weights.lastOrNull()?.weightKg
                 val previous = if (weights.size >= 2) weights[weights.size - 2].weightKg else null
@@ -162,17 +155,17 @@ class DashboardViewModel(
         }
 
         // Load weight prediction
-        viewModelScope.launch {
+        dashboardJobs += viewModelScope.launch {
             getWeightPrediction(30, 7).collect { prediction ->
                 _uiState.value = _uiState.value.copy(weightPrediction = prediction)
             }
         }
 
         // Load calorie history for weekly average
-        viewModelScope.launch {
+        dashboardJobs += viewModelScope.launch {
             getDailyCalories.history(7).collect { history ->
                 val avg = if (history.isNotEmpty()) {
-                    history.sumOf { it.second } / history.size
+                    history.sumOf { it.second } / 7
                 } else 0
                 _uiState.value = _uiState.value.copy(weeklyAvgCalories = avg)
             }

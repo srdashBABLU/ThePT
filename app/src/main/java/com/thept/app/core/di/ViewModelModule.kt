@@ -13,8 +13,8 @@ import org.koin.dsl.module
  */
 val viewModelModule = module {
     viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { WeightViewModel(get(), get(), get()) }
-    viewModel { FoodViewModel(get(), get(), get(), get(), get()) }
-    viewModel { ExerciseViewModel(get(), get(), get()) }
+    viewModel { WeightViewModel(get(), get(), get(), get()) }
+    viewModel { FoodViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { ExerciseViewModel(get(), get(), get(), get()) }
     viewModel { ProfileViewModel(get(), get()) }
 }

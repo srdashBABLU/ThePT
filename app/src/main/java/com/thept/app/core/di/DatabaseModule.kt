@@ -25,7 +25,7 @@ val databaseModule = module {
             ThePTDatabase.DATABASE_NAME
         )
             .addCallback(ThePTDatabase.getPrepopulateCallback(get()))
-            .fallbackToDestructiveMigration()
+            .addMigrations(ThePTDatabase.MIGRATION_1_2, ThePTDatabase.MIGRATION_2_3)
             .build()
             .also { database ->
                 // Seed common foods on first launch

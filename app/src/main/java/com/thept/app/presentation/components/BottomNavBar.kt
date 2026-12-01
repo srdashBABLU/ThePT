@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thept.app.core.navigation.Screen
-import com.thept.app.core.theme.DarkBackground
+import com.thept.app.core.theme.DarkSurface
 import com.thept.app.core.theme.NavBarSelected
 import com.thept.app.core.theme.NavBarUnselected
 
@@ -93,8 +93,8 @@ fun BottomNavBar(
     ) {
         NavigationBar(
             modifier = modifier,
-            containerColor = DarkBackground,
-            tonalElevation = 0.dp,
+            containerColor = DarkSurface,
+            tonalElevation = 2.dp,
             windowInsets = WindowInsets.navigationBars
         ) {
             bottomNavItems.forEach { item ->

@@ -21,6 +21,10 @@ class AddFoodEntryUseCase(
             if (foodEntry.calories > 10000) {
                 return Result.failure(IllegalArgumentException("Calories seem too high (max 10,000)"))
             }
+            if (listOf(foodEntry.proteinGrams, foodEntry.carbsGrams, foodEntry.fatGrams)
+                    .any { !it.isFinite() || it !in 0.0..10000.0 }) {
+                return Result.failure(IllegalArgumentException("Macro amounts must be between 0 and 10,000 grams"))
+            }
             repository.addFoodEntry(foodEntry)
             Result.success(Unit)
         } catch (e: Exception) {

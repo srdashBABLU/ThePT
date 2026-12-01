@@ -14,24 +14,27 @@ interface WeightDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(weight: WeightEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(weights: List<WeightEntity>)
+
     @Update
     suspend fun update(weight: WeightEntity)
 
     @Query("DELETE FROM weight_entries WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT * FROM weight_entries ORDER BY date DESC")
+    @Query("SELECT * FROM weight_entries ORDER BY date DESC, createdAt DESC")
     fun getAllWeights(): Flow<List<WeightEntity>>
 
-    @Query("SELECT * FROM weight_entries WHERE date >= :startDate ORDER BY date ASC")
+    @Query("SELECT * FROM weight_entries WHERE date >= :startDate ORDER BY date ASC, createdAt ASC")
     fun getWeightsSince(startDate: String): Flow<List<WeightEntity>>
 
-    @Query("SELECT * FROM weight_entries WHERE date BETWEEN :startDate AND :endDate ORDER BY date ASC")
+    @Query("SELECT * FROM weight_entries WHERE date BETWEEN :startDate AND :endDate ORDER BY date ASC, createdAt ASC")
     fun getWeightsBetween(startDate: String, endDate: String): Flow<List<WeightEntity>>
 
-    @Query("SELECT * FROM weight_entries ORDER BY date DESC LIMIT 1")
+    @Query("SELECT * FROM weight_entries ORDER BY date DESC, createdAt DESC LIMIT 1")
     fun getLatestWeight(): Flow<WeightEntity?>
 
-    @Query("SELECT * FROM weight_entries ORDER BY date DESC LIMIT :limit")
+    @Query("SELECT * FROM weight_entries ORDER BY date DESC, createdAt DESC LIMIT :limit")
     fun getRecentWeights(limit: Int): Flow<List<WeightEntity>>
 }

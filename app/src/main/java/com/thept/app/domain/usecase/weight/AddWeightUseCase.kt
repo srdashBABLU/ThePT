@@ -13,7 +13,7 @@ class AddWeightUseCase(
     suspend operator fun invoke(weight: Weight): Result<Unit> {
         return try {
             // Validate weight range (20-500 kg is reasonable for human weight)
-            if (weight.weightKg < 20.0 || weight.weightKg > 500.0) {
+            if (!weight.weightKg.isFinite() || weight.weightKg !in 20.0..500.0) {
                 return Result.failure(
                     IllegalArgumentException("Weight must be between 20 and 500 kg")
                 )

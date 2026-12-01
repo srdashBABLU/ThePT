@@ -2,11 +2,15 @@ package com.thept.app.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.Index
 
 /**
  * Room entity for food intake entries.
  */
-@Entity(tableName = "food_entries")
+@Entity(tableName = "food_entries", indices = [
+    Index(value = ["date", "createdAt"]),
+    Index(value = ["date", "mealType", "createdAt"])
+])
 data class FoodEntryEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,

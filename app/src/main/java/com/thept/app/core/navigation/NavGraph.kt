@@ -31,7 +31,8 @@ import com.thept.app.presentation.weight.WeightScreen
  */
 @Composable
 fun NavGraph(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    onReplayOnboarding: () -> Unit = {}
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = getCurrentScreen(navBackStackEntry?.destination?.route)
@@ -90,7 +91,7 @@ fun NavGraph(
                     }
 
                     composable<Screen.Profile> {
-                        ProfileScreen()
+                        ProfileScreen(onReplayOnboarding = onReplayOnboarding)
                     }
                 }
             }

@@ -20,8 +20,8 @@ class AddExerciseUseCase(
             if (exercise.durationMinutes > 600) {
                 return Result.failure(IllegalArgumentException("Duration seems too high (max 10 hours)"))
             }
-            if (exercise.caloriesBurned < 0) {
-                return Result.failure(IllegalArgumentException("Calories burned cannot be negative"))
+            if (exercise.caloriesBurned !in 0..10000) {
+                return Result.failure(IllegalArgumentException("Calories burned must be between 0 and 10,000"))
             }
             repository.addExercise(exercise)
             Result.success(Unit)

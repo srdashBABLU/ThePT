@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.thept.app.data.local.dao.CommonFoodDao
 import com.thept.app.data.local.dao.ExerciseDao
@@ -27,7 +28,7 @@ import kotlinx.coroutines.launch
         CommonFoodEntity::class,
         UserProfileEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class ThePTDatabase : RoomDatabase() {
@@ -40,6 +41,22 @@ abstract class ThePTDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "thept_database"
+
+        // Version 2 shipped with the same table definitions as version 1. Keep
+        // this explicit migration so Room never needs to discard user records.
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) = Unit
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_weight_entries_date_createdAt` ON `weight_entries` (`date`, `createdAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_food_entries_date_createdAt` ON `food_entries` (`date`, `createdAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_food_entries_date_mealType_createdAt` ON `food_entries` (`date`, `mealType`, `createdAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercise_entries_date_createdAt` ON `exercise_entries` (`date`, `createdAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercise_entries_date_category_createdAt` ON `exercise_entries` (`date`, `category`, `createdAt`)")
+            }
+        }
 
         /**
          * Creates a prepopulate callback that seeds the common foods table

@@ -1,30 +1,29 @@
 package com.thept.app.core.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val ThePTColorScheme = darkColorScheme(
+private val ThePTColorScheme = lightColorScheme(
     primary = NeonLime,
     onPrimary = TextOnAccent,
-    primaryContainer = NeonLimeVariant,
-    onPrimaryContainer = TextOnAccent,
+    primaryContainer = NeonLime.copy(alpha = 0.12f),
+    onPrimaryContainer = NeonLimeVariant,
 
     secondary = ElectricBlue,
     onSecondary = TextOnAccent,
-    secondaryContainer = ElectricBlueVariant,
-    onSecondaryContainer = TextPrimary,
+    secondaryContainer = ElectricBlue.copy(alpha = 0.14f),
+    onSecondaryContainer = ElectricBlueVariant,
 
     tertiary = WarmAmber,
     onTertiary = TextOnAccent,
-    tertiaryContainer = WarmAmberVariant,
-    onTertiaryContainer = TextOnAccent,
+    tertiaryContainer = WarmAmber.copy(alpha = 0.14f),
+    onTertiaryContainer = WarmAmberVariant,
 
     background = DarkBackground,
     onBackground = TextPrimary,
@@ -62,8 +61,8 @@ fun ThePTTheme(
             window.statusBarColor = DarkBackground.toArgb()
             window.navigationBarColor = DarkBackground.toArgb()
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
+                isAppearanceLightStatusBars = true
+                isAppearanceLightNavigationBars = true
             }
         }
     }

@@ -15,7 +15,7 @@ class WeightRepositoryImpl(
 ) : WeightRepository {
 
     override fun getWeightHistory(days: Int): Flow<List<Weight>> {
-        val startDate = LocalDate.now().minusDays(days.toLong()).toString()
+        val startDate = LocalDate.now().minusDays((days.coerceAtLeast(1) - 1).toLong()).toString()
         return weightDao.getWeightsSince(startDate).map { entities ->
             entities.toDomainList()
         }

@@ -25,9 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.thept.app.core.theme.DarkSurfaceVariant
+import com.thept.app.core.theme.GlassHighlight
 
 /**
  * Shimmer loading placeholder with animated gradient sweep.
@@ -40,9 +41,9 @@ fun ShimmerLoadingEffect(
     cornerRadius: Dp = 8.dp
 ) {
     val shimmerColors = listOf(
-        Color.White.copy(alpha = 0.04f),
-        Color.White.copy(alpha = 0.12f),
-        Color.White.copy(alpha = 0.04f)
+        DarkSurfaceVariant,
+        GlassHighlight,
+        DarkSurfaceVariant
     )
 
     val transition = rememberInfiniteTransition(label = "shimmer")
@@ -76,7 +77,7 @@ fun ShimmerLoadingEffect(
  */
 @Composable
 fun ShimmerKpiCard(modifier: Modifier = Modifier) {
-    GlassmorphicCard(modifier = modifier, contentPadding = 14.dp) {
+    GlassmorphicCard(modifier = modifier, contentPadding = 16.dp) {
         Column {
             ShimmerLoadingEffect(height = 24.dp, widthFraction = 0.3f, cornerRadius = 12.dp)
             Spacer(modifier = Modifier.height(10.dp))

@@ -14,16 +14,19 @@ interface FoodDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(food: FoodEntryEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(foods: List<FoodEntryEntity>)
+
     @Update
     suspend fun update(food: FoodEntryEntity)
 
     @Query("DELETE FROM food_entries WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT * FROM food_entries WHERE date = :date ORDER BY createdAt ASC")
+    @Query("SELECT * FROM food_entries WHERE date = :date ORDER BY createdAt ASC, id ASC")
     fun getFoodEntriesByDate(date: String): Flow<List<FoodEntryEntity>>
 
-    @Query("SELECT * FROM food_entries WHERE date = :date AND mealType = :mealType ORDER BY createdAt ASC")
+    @Query("SELECT * FROM food_entries WHERE date = :date AND mealType = :mealType ORDER BY createdAt ASC, id ASC")
     fun getFoodEntriesByDateAndMeal(date: String, mealType: String): Flow<List<FoodEntryEntity>>
 
     @Query("SELECT COALESCE(SUM(calories), 0) FROM food_entries WHERE date = :date")

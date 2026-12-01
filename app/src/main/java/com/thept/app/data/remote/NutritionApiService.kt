@@ -7,6 +7,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import kotlinx.coroutines.CancellationException
 
 /**
  * Network service for nutrition-related API calls using Ktor.
@@ -73,6 +74,8 @@ class NutritionApiService(
             }
 
             results
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             emptyList() // Graceful fallback on network error
         }

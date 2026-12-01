@@ -39,7 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,11 +59,8 @@ import com.thept.app.core.util.formatted
 import com.thept.app.core.util.toOneDecimal
 import com.thept.app.domain.model.MealType
 import com.thept.app.domain.model.WeightPrediction
-import com.thept.app.presentation.components.AnimatedCircularProgress
 import com.thept.app.presentation.components.GlassmorphicCard
 import com.thept.app.presentation.components.KpiCard
-import com.thept.app.presentation.components.MultiSegmentCircularProgress
-import com.thept.app.presentation.components.ProgressSegment
 import com.thept.app.presentation.components.ShimmerKpiCard
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
@@ -73,7 +70,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = koinViewModel(),
     onNavigateToProfile: () -> Unit = {}
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showContent by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isLoading) {
@@ -87,7 +84,7 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DarkBackground),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // ─── Header ─────────────────────────────────────────────────────
@@ -115,21 +112,23 @@ fun DashboardScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(GradientLimeStart, GradientLimeEnd)
-                                )
-                            ),
+                            .background(NeonLime.copy(alpha = 0.10f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Person,
                             contentDescription = "Profile",
-                            tint = TextOnAccent,
+                            tint = NeonLime,
                             modifier = Modifier.size(22.dp)
                         )
                     }
                 }
+            }
+        }
+
+        item {
+            AnimatedVisibility(visible = showContent, enter = fadeIn() + slideInVertically(initialOffsetY = { it / 5 })) {
+                HomeCalorieHero(state.todayCalories, state.calorieGoal, state.todayProtein, state.todayCarbs, state.todayFat)
             }
         }
 
@@ -146,24 +145,12 @@ fun DashboardScreen(
                     ) {
                         ShimmerKpiCard(modifier = Modifier.weight(1f))
                         ShimmerKpiCard(modifier = Modifier.weight(1f))
-                        ShimmerKpiCard(modifier = Modifier.weight(1f))
                     }
                 } else {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        // Calories KPI
-                        KpiCard(
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.Filled.LocalFireDepartment,
-                            value = state.todayCalories.formatted(),
-                            label = "Calories",
-                            trendText = "${state.todayCalories}/${state.calorieGoal}",
-                            trendPositive = null,
-                            accentColor = NeonLime
-                        )
-
                         // Weight KPI
                         KpiCard(
                             modifier = Modifier.weight(1f),
@@ -194,70 +181,6 @@ fun DashboardScreen(
                             trendPositive = if (state.todayExerciseMinutes > 0) true else null,
                             accentColor = WarmAmber
                         )
-                    }
-                }
-            }
-        }
-
-        // ─── Calorie Ring Section ───────────────────────────────────────
-        item {
-            AnimatedVisibility(
-                visible = showContent,
-                enter = fadeIn() + slideInVertically(initialOffsetY = { it / 3 })
-            ) {
-                GlassmorphicCard {
-                    Column {
-                        Text(
-                            text = "Calorie Intake",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Calorie Ring
-                            val calorieProgress = if (state.calorieGoal > 0) {
-                                state.todayCalories.toFloat() / state.calorieGoal
-                            } else 0f
-
-                            AnimatedCircularProgress(
-                                progress = calorieProgress,
-                                size = 150.dp,
-                                strokeWidth = 14.dp,
-                                progressColor = if (calorieProgress > 1f) ErrorCoral else NeonLime,
-                                centerText = state.todayCalories.formatted(),
-                                centerSubText = "/ ${state.calorieGoal.formatted()} kcal"
-                            )
-
-                            // Macro Breakdown
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                MacroRow(
-                                    label = "Protein",
-                                    value = "${state.todayProtein.toInt()}g",
-                                    color = ChartProtein,
-                                    progress = (state.todayProtein.toFloat() / 150f).coerceIn(0f, 1f)
-                                )
-                                MacroRow(
-                                    label = "Carbs",
-                                    value = "${state.todayCarbs.toInt()}g",
-                                    color = ChartCarbs,
-                                    progress = (state.todayCarbs.toFloat() / 250f).coerceIn(0f, 1f)
-                                )
-                                MacroRow(
-                                    label = "Fat",
-                                    value = "${state.todayFat.toInt()}g",
-                                    color = ChartFat,
-                                    progress = (state.todayFat.toFloat() / 70f).coerceIn(0f, 1f)
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -386,6 +309,7 @@ fun DashboardScreen(
                                 MealType.LUNCH -> LunchColor
                                 MealType.DINNER -> DinnerColor
                                 MealType.SNACK -> SnackColor
+                                MealType.SUPPLEMENT -> ElectricBlue
                             }
 
                             MealRow(
@@ -506,51 +430,53 @@ fun DashboardScreen(
 // ─── Sub-composables ────────────────────────────────────────────────────────
 
 @Composable
-private fun MacroRow(
-    label: String,
-    value: String,
-    color: Color,
-    progress: Float
-) {
-    Column {
-        Row(
-            modifier = Modifier.width(130.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                fontSize = 12.sp
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextPrimary,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp
-            )
+private fun HomeCalorieHero(calories: Int, goal: Int, protein: Double, carbs: Double, fat: Double) {
+    val progress = if (goal > 0) (calories.toFloat() / goal).coerceIn(0f, 1f) else 0f
+    val remaining = goal - calories
+    GlassmorphicCard(backgroundColor = NeonLime, borderColor = NeonLime, contentPadding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    Text("TODAY'S NUTRITION", style = MaterialTheme.typography.labelSmall, color = TextOnAccent.copy(alpha = .76f), letterSpacing = 1.1.sp)
+                    Spacer(Modifier.height(3.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(calories.formatted(), style = MaterialTheme.typography.displaySmall, color = TextOnAccent, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(7.dp))
+                        Text("/ ${goal.formatted()} kcal", style = MaterialTheme.typography.bodyMedium, color = TextOnAccent.copy(alpha = .78f), modifier = Modifier.padding(bottom = 6.dp))
+                    }
+                }
+                Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = TextOnAccent, modifier = Modifier.size(23.dp))
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = .2f))) {
+                Box(Modifier.fillMaxWidth(progress).height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = .92f)))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    when {
+                        remaining > 0 -> "${remaining.formatted()} kcal remaining"
+                        remaining == 0 -> "Daily goal reached"
+                        else -> "${(-remaining).formatted()} kcal over goal"
+                    },
+                    style = MaterialTheme.typography.labelMedium, color = TextOnAccent
+                )
+                Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = TextOnAccent.copy(alpha = .8f))
+            }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = .10f)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                HeroMacro("Protein", "${protein.toInt()}g", Modifier.weight(1f))
+                HeroMacro("Carbs", "${carbs.toInt()}g", Modifier.weight(1f))
+                HeroMacro("Fat", "${fat.toInt()}g", Modifier.weight(1f))
+            }
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .width(130.dp)
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(color.copy(alpha = 0.15f))
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(progress)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(color, color.copy(alpha = 0.7f))
-                        )
-                    )
-            )
-        }
+    }
+}
+
+@Composable
+private fun HeroMacro(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleSmall, color = TextOnAccent, fontWeight = FontWeight.SemiBold)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = TextOnAccent.copy(alpha = .72f))
     }
 }
 

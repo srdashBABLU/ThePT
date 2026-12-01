@@ -33,6 +33,9 @@ class FoodRepositoryImpl(
             .map { it.toDomainList() }
     }
 
+    override fun getRecentFoodEntries(limit: Int): Flow<List<FoodEntry>> =
+        foodDao.getRecentFoodEntries(limit).map { it.toDomainList() }
+
     override fun getDailyCalorieTotal(date: LocalDate): Flow<Int> {
         return foodDao.getDailyCalorieTotal(date.toString())
     }
@@ -84,7 +87,7 @@ class FoodRepositoryImpl(
     }
 
     override fun getCalorieHistory(days: Int): Flow<List<Pair<LocalDate, Int>>> {
-        val startDate = LocalDate.now().minusDays(days.toLong()).toString()
+        val startDate = LocalDate.now().minusDays((days.coerceAtLeast(1) - 1).toLong()).toString()
         return foodDao.getCalorieHistory(startDate).map { tuples ->
             tuples.map { Pair(LocalDate.parse(it.date), it.totalCalories) }
         }

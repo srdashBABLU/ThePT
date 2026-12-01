@@ -54,12 +54,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -79,16 +78,17 @@ import org.koin.androidx.compose.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    viewModel: ProfileViewModel = koinViewModel()
+    viewModel: ProfileViewModel = koinViewModel(),
+    onReplayOnboarding: () -> Unit = {}
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val p = state.profile
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(DarkBackground),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // ─── Header with Avatar & Edit Action ─────────────────────────────
@@ -101,18 +101,14 @@ fun ProfileScreen(
                     modifier = Modifier
                         .size(84.dp)
                         .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(GradientLimeStart, GradientBlueEnd)
-                            )
-                        ),
+                        .background(ElectricBlue.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         p.name.take(2).uppercase().ifBlank { "PT" },
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = TextOnAccent
+                        color = ElectricBlue
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -165,7 +161,6 @@ fun ProfileScreen(
 
         item {
             GlassmorphicCard(
-                backgroundColor = NeonLime.copy(alpha = 0.05f),
                 borderColor = NeonLime.copy(alpha = 0.2f)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -306,6 +301,28 @@ fun ProfileScreen(
                 fontWeight = FontWeight.SemiBold,
                 color = TextPrimary
             )
+        }
+
+        item {
+            WellbeingSettingsCard()
+        }
+
+        item {
+            GlassmorphicCard {
+                Column {
+                    Text("Need a refresher?", style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text("Replay the short guide to weight, nutrition and activity tracking.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(onClick = onReplayOnboarding) { Text("Replay the guided tour", color = NeonLimeVariant) }
+                }
+            }
+        }
+
+        item {
+            Text("Your data", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+        }
+        item {
+            LocalDataExportCard()
         }
 
         item {
